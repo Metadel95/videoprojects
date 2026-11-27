@@ -78,13 +78,13 @@ h2{font:600 1.5rem var(--serif);margin:0 0 1rem}
 /* ---------- report (rendered off-screen, then turned into the PDF) ---------- */
 .repwrap{position:fixed;left:-10000px;top:0}
 .rep{width:100%;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif}
-.rep h1{font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
+.rep h1{word-break:break-all;font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
 .rep .sub{display:block;color:#6b645a;letter-spacing:.12em;text-transform:uppercase;font:11px 'Inter',sans-serif}
 .rep .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0;padding:16px 0;border-top:1px solid #b9a77a;border-bottom:1px solid #b9a77a}
 .rep .meta b{display:block;font-size:20px}
-.rep table{width:100%;border-collapse:collapse;font:13px 'Inter',sans-serif}
+.rep table{width:100%;table-layout:fixed;border-collapse:collapse;font:13px 'Inter',sans-serif}
 .rep th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b645a;border-bottom:1px solid #1a1714;padding:8px 6px}
-.rep td{padding:8px 6px;border-bottom:1px solid #ddd}
+.rep td{word-break:break-all;padding:8px 6px;border-bottom:1px solid #ddd}
 .rep .r{text-align:right}
 .rep .tot{margin:24px 0 0 auto;width:55%;font:13px 'Inter',sans-serif}
 .rep .tot div{display:flex;justify-content:space-between;padding:5px 0}
@@ -294,7 +294,7 @@ const reportHTML = (p, c) => {
       <div><span class="sub">Prepaid</span><b>${money(k.avail)}</b></div>
       <div><span class="sub">Time worked</span><b>${mmss(k.secs)}</b></div>
       <div><span class="sub">Worked value</span><b>${money(k.used)}</b></div></div>
-    <table><thead><tr><th>#</th><th>Date</th><th>Video</th><th class="r">Length</th><th class="r">Seconds</th><th class="r">Value</th></tr></thead><tbody>
+    <table><colgroup><col style="width:5%"><col style="width:16%"><col><col style="width:12%"><col style="width:12%"><col style="width:18%"></colgroup><thead><tr><th>#</th><th>Date</th><th>Video</th><th class="r">Length</th><th class="r">Seconds</th><th class="r">Value</th></tr></thead><tbody>
     ${c.logs.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.date)}</td><td>${esc(l.name) || '—'}</td><td class="r">${l.min}:${String(l.sec).padStart(2, '0')}</td><td class="r">${secOf(l)}</td><td class="r">${money(costOf(c, l))}</td></tr>`).join('')}
     </tbody></table>
     <div class="tot">

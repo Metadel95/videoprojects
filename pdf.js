@@ -1,7 +1,7 @@
 import { put, get } from '@vercel/blob';
-import { authed, json } from './_auth.js';
+import { authed, json, wrap } from './_auth.js';
 
-export default async function handler(request) {
+export default wrap(async function handler(request) {
   if (!authed(request)) return json({ error: 'Unauthorized' }, 401);
   const url = new URL(request.url);
 
@@ -25,4 +25,4 @@ export default async function handler(request) {
     });
   }
   return json({ error: 'Method not allowed' }, 405);
-}
+});

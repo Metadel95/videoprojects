@@ -77,7 +77,7 @@ h2{font:600 1.5rem var(--serif);margin:0 0 1rem}
 }
 /* ---------- report (rendered off-screen, then turned into the PDF) ---------- */
 .repwrap{position:fixed;left:-10000px;top:0}
-.rep{width:794px;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif;padding:40px}
+.rep{width:100%;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif}
 .rep h1{font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
 .rep .sub{display:block;color:#6b645a;letter-spacing:.12em;text-transform:uppercase;font:11px 'Inter',sans-serif}
 .rep .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0;padding:16px 0;border-top:1px solid #b9a77a;border-bottom:1px solid #b9a77a}
@@ -312,7 +312,7 @@ async function savePdf(p, c) {
   const file = `${slug}-payment-${n}-${today()}.pdf`;
   try {
     await document.fonts.ready; await new Promise(r => setTimeout(r, 150));
-    const blob = await html2pdf().set({ margin: 10, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
+    const blob = await html2pdf().set({ margin: 14, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();   // your own copy
     const r = await fetch(`/api/pdf?name=${encodeURIComponent(file)}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: blob });
     if (!r.ok) throw new Error('Server: ' + ((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status));

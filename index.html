@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per Second — Prepayment Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0b0a; --surface:#141211; --line:#2a2623; --text:#e8e4dc; --muted:#8d867c;
+  --accent:#c9a45c; --danger:#c0675a; --ok:#8fae8b;
+  --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 80% at 80% -10%,#1d1812 0%,var(--bg) 55%);color:var(--text);font:1rem/1.5 var(--sans);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.label{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:2rem 1.5rem;display:flex;flex-direction:column;gap:1.5rem}
+.brand{font:italic 500 1.75rem/1 var(--serif);color:var(--accent)}
+.plist{display:flex;flex-direction:column;gap:.25rem;flex:1}
+.pitem{text-align:left;background:none;border:0;border-left:2px solid transparent;padding:.6rem .8rem;cursor:pointer;color:var(--muted);transition:all .3s var(--ease-out)}
+.pitem:hover{color:var(--text);padding-left:1.1rem}
+.pitem.on{color:var(--text);border-color:var(--accent);background:var(--surface)}
+.btn{background:none;border:1px solid var(--line);padding:.6rem 1rem;cursor:pointer;transition:all .3s var(--ease-out)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn--gold{background:var(--accent);color:#14100a;border-color:var(--accent)}
+.btn--gold:hover{background:#dcb870;color:#14100a}
+.inp{background:var(--surface);border:1px solid var(--line);padding:.55rem .7rem;width:100%}
+.inp:focus{border-color:var(--accent);outline:none}
+.inp:disabled{opacity:.5}
+.field{display:flex;flex-direction:column;gap:.35rem}
+main{padding:2.5rem clamp(1.25rem,4vw,4rem);max-width:1000px}
+.reveal{opacity:0;transform:translateY(18px);animation:in .9s var(--ease-out) forwards}
+.reveal:nth-child(2){animation-delay:.1s}.reveal:nth-child(3){animation-delay:.2s}.reveal:nth-child(4){animation-delay:.3s}.reveal:nth-child(5){animation-delay:.4s}
+@keyframes in{to{opacity:1;transform:none}}
+.top{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:2rem}
+.name{font:600 clamp(2rem,5vw,3.2rem)/1.1 var(--serif);background:none;border:0;border-bottom:1px solid transparent;width:100%;padding:0 0 .3rem}
+.name:hover,.name:focus{border-color:var(--line);outline:none}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 0}
+.tab{background:none;border:1px solid var(--line);padding:.35rem .9rem;cursor:pointer;color:var(--muted);font-size:.875rem}
+.tab.on{border-color:var(--accent);color:var(--accent)}
+.hero{margin:2rem 0 2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--line)}
+.big{font:500 clamp(3rem,10vw,6rem)/1 var(--serif);font-variant-numeric:tabular-nums;margin:.4rem 0 1rem;color:var(--accent)}
+.big.neg{color:var(--danger)}
+.bar{height:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .8s var(--ease-out)}
+.bar.neg i{background:var(--danger)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:1.75rem}
+.stat b{display:block;font:500 1.5rem/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.status{margin-top:1rem;font-style:italic;font-family:var(--serif);font-size:1.25rem}
+h2{font:600 1.5rem var(--serif);margin:0 0 1rem}
+.adj{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem}
+.add{display:grid;grid-template-columns:1fr 80px 80px 150px auto;gap:.6rem;margin-bottom:1rem;align-items:end}
+.lrow{display:grid;grid-template-columns:110px 1fr 80px 110px 36px;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--line);align-items:center;font-variant-numeric:tabular-nums}
+.lrow.h{padding-top:0}.lrow .r{text-align:right}
+.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:1.2rem}.x:hover{color:var(--danger)}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap;margin:2rem 0}
+.link-del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.875rem}.link-del:hover{color:var(--danger)}
+.empty{color:var(--muted);padding:4rem 0;font:italic 1.5rem var(--serif)}
+.muted{color:var(--muted)}
+.login{display:flex;flex-direction:column;gap:.8rem;max-width:320px;margin-top:20vh}
+.foot{display:flex;flex-direction:column;gap:.5rem;align-items:flex-start}
+.lnk{color:var(--accent)}
+@media(max-width:800px){
+  .app{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--line);padding:1.25rem}
+  .plist{flex-direction:row;flex-wrap:wrap}.pitem{border-left:0}
+  .stats{grid-template-columns:1fr 1fr}.adj{grid-template-columns:1fr}
+  .add{grid-template-columns:1fr 1fr}.add .nm{grid-column:1/-1}
+  .lrow{grid-template-columns:80px 1fr 60px 90px 30px;gap:.4rem;font-size:.85rem}
+}
+/* ---------- report (rendered off-screen, then turned into the PDF) ---------- */
+.rep{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif;padding:40px}
+.rep h1{font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
+.rep .sub{display:block;color:#6b645a;letter-spacing:.12em;text-transform:uppercase;font:11px 'Inter',sans-serif}
+.rep .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0;padding:16px 0;border-top:1px solid #b9a77a;border-bottom:1px solid #b9a77a}
+.rep .meta b{display:block;font-size:20px}
+.rep table{width:100%;border-collapse:collapse;font:13px 'Inter',sans-serif}
+.rep th{text-align:left;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6b645a;border-bottom:1px solid #1a1714;padding:8px 6px}
+.rep td{padding:8px 6px;border-bottom:1px solid #ddd}
+.rep .r{text-align:right}
+.rep .tot{margin:24px 0 0 auto;width:55%;font:13px 'Inter',sans-serif}
+.rep .tot div{display:flex;justify-content:space-between;padding:5px 0}
+.rep .tot .g{border-top:1px solid #1a1714;font-weight:600;font-size:16px}
+.rep .stamp{margin-top:32px;font:italic 22px 'Cormorant Garamond',serif;color:#7a5d1e}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">Per Second</div>
+    <div class="label">Projects</div>
+    <nav class="plist" id="plist" aria-label="Projects"></nav>
+    <button class="btn btn--gold" id="addProject">+ New project</button>
+    <div class="foot"><span id="sync" class="label"></span><button class="link-del" id="bk">Download backup</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script>
+const KEY = 'per-second-v2';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const today = () => new Date().toLocaleDateString('en-CA');
+const r2 = n => Math.round(n * 100) / 100;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let S = { currency: 'ETB', active: null, projects: [] }, rev = 0, dirty = false, timer;
+const setStatus = (t, bad) => { const e = document.getElementById('sync'); if (e) { e.textContent = t; e.style.color = bad ? 'var(--danger)' : ''; } };
+const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const fromCache = () => { try { const raw = localStorage.getItem(KEY); if (raw) S = { ...S, ...JSON.parse(raw) }; return !!raw; } catch (e) { return false; } };
+const save = () => { cache(); dirty = true; setStatus('Saving…'); clearTimeout(timer); timer = setTimeout(push, 600); };
+async function push() {
+  if (!dirty) return;
+  dirty = false;
+  try {
+    const r = await fetch('/api/state', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rev, data: S }) });
+    if (r.status === 401) { dirty = true; return login(); }
+    if (r.status === 409) { dirty = true; return setStatus('Changed elsewhere — reload the page', true); }
+    if (!r.ok) throw 0;
+    rev = (await r.json()).rev; if (!dirty) setStatus('Saved ✓');
+  } catch (e) { dirty = true; setStatus('Not saved — retrying', true); timer = setTimeout(push, 5000); }
+}
+async function boot() {
+  try {
+    const r = await fetch('/api/state');
+    if (r.status === 401) return login();
+    if (!r.ok) throw 0;
+    const j = await r.json(); rev = j.rev;
+    if (j.data) S = { ...S, ...j.data }; else if (fromCache()) save();   // first run: move this browser's data to the server
+    setStatus('Saved ✓');
+  } catch (e) { fromCache(); setStatus('Offline — showing this browser’s copy', true); }
+  if (!S.projects.find(p => p.id === S.active)) S.active = S.projects[0]?.id ?? null;
+  render();
+}
+function login() {
+  document.getElementById('main').innerHTML = `<form class="login reveal" id="lf"><h2>Sign in</h2><input class="inp" id="pw" type="password" placeholder="Password" aria-label="Password" autofocus><button class="btn btn--gold">Enter</button><p class="muted" id="lerr"></p></form>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault();
+    const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('pw').value }) });
+    if (r.ok) boot(); else document.getElementById('lerr').textContent = 'Wrong password.';
+  };
+}
+window.addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+
+const money = n => { try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: S.currency }).format(n); } catch (e) { return n.toFixed(2); } };
+const mmss = s => `${Math.floor(Math.abs(s) / 60)}:${String(Math.round(Math.abs(s) % 60)).padStart(2, '0')}`;
+const secOf = l => (+l.min || 0) * 60 + (+l.sec || 0);
+
+const P = () => S.projects.find(p => p.id === S.active);
+const C = p => p.cycles.find(c => c.id === p.cyc) || p.cycles[p.cycles.length - 1];
+const costOf = (c, l) => r2(secOf(l) * (+c.rate || 0) / 60);
+function calc(c) {
+  const secs = c.logs.reduce((a, l) => a + secOf(l), 0);
+  const used = r2(c.logs.reduce((a, l) => a + costOf(c, l), 0));
+  const avail = r2((+c.prepaid || 0) + (+c.carry || 0));
+  const bal = r2(avail - used), pps = (+c.rate || 0) / 60;
+  return { secs, used, avail, bal, pps, left: pps ? bal / pps : 0 };
+}
+const newCycle = (rate = 500, carry = 0) => ({ id: uid(), rate, prepaid: 0, carry, logs: [], closed: false, opened: today() });
+
+// Signature: the remaining balance counts down as you log work
+let shown = 0, raf;
+function tween(el, to) {
+  cancelAnimationFrame(raf);
+  const from = shown, t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 4);
+    shown = from + (to - from) * e; el.textContent = money(shown);
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function renderList() {
+  const el = document.getElementById('plist');
+  el.innerHTML = S.projects.map(p => `<button class="pitem ${p.id === S.active ? 'on' : ''}" data-id="${p.id}">${esc(p.name) || 'Untitled'}</button>`).join('');
+  el.querySelectorAll('.pitem').forEach(b => b.onclick = () => { S.active = b.dataset.id; shown = 0; save(); render(); });
+}
+
+function render() {
+  renderList();
+  const m = document.getElementById('main'), p = P();
+  if (!p) { m.innerHTML = `<p class="empty reveal">Create a project to start tracking a prepayment.</p>`; return; }
+  const c = C(p), ro = c.closed ? 'disabled' : '';
+  m.innerHTML = `
+    <div class="top reveal"><div style="flex:1">
+      <input class="name" id="pname" value="${esc(p.name)}" aria-label="Project / client name">
+      <div class="tabs">${p.cycles.map((x, i) => `<button class="tab ${x.id === c.id ? 'on' : ''}" data-id="${x.id}">Payment ${i + 1}${x.closed ? ' ✓' : ''}</button>`).join('')}</div>
+    </div>
+    <select class="inp" id="cur" style="width:90px" aria-label="Currency">${['ETB','USD','EUR','GBP'].map(k => `<option ${k === S.currency ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+
+    <section class="hero reveal">
+      <div class="label">Remaining of prepayment</div>
+      <div class="big" id="bal">&nbsp;</div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="stats">
+        <div class="stat"><span class="label">Prepaid</span><b id="s-av"></b></div>
+        <div class="stat"><span class="label">Worked value</span><b id="s-used"></b></div>
+        <div class="stat"><span class="label">Time worked</span><b id="s-time"></b></div>
+        <div class="stat"><span class="label">Time left</span><b id="s-left"></b></div>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+
+    <section class="reveal"><h2>Price adjustment</h2>
+      <div class="adj">
+        <div class="field"><label class="label" for="rate">Price per 60 seconds</label><input class="inp" id="rate" type="number" min="0" step="any" value="${c.rate}" ${ro}></div>
+        <div class="field"><label class="label" for="pre">Prepayment received</label><input class="inp" id="pre" type="number" min="0" step="any" value="${c.prepaid || ''}" placeholder="15000" ${ro}></div>
+        <div class="field"><label class="label">Carried over</label><input class="inp" value="${c.carry ? money(c.carry) : '—'}" disabled></div>
+      </div>
+    </section>
+
+    <section class="reveal"><h2>Work log</h2>
+      ${c.closed ? '' : `<div class="add">
+        <div class="field nm"><label class="label" for="ln">Video</label><input class="inp" id="ln" placeholder="Video name"></div>
+        <div class="field"><label class="label" for="lm">Min</label><input class="inp" id="lm" type="number" min="0" placeholder="2"></div>
+        <div class="field"><label class="label" for="ls">Sec</label><input class="inp" id="ls" type="number" min="0" max="59" placeholder="21"></div>
+        <div class="field"><label class="label" for="ld">Date</label><input class="inp" id="ld" type="date" value="${today()}"></div>
+        <button class="btn btn--gold" id="addLog">Log</button></div>`}
+      <div class="lrow h label"><span>Date</span><span>Video</span><span class="r">Length</span><span class="r">Value</span><span></span></div>
+      <div id="logs"></div>
+      ${(c.pdfs || []).length ? `<h2 style="margin-top:2rem">Saved reports</h2>${c.pdfs.map(f => `<div class="lrow" style="grid-template-columns:110px 1fr"><span class="muted">${esc(f.date)}</span><a class="lnk" href="/api/pdf?path=${encodeURIComponent(f.path)}" target="_blank" rel="noopener">${esc(f.name)}</a></div>`).join('')}` : ''}
+      <div class="actions">
+        <button class="btn btn--gold" id="pdf">Save PDF report</button>
+        ${c.closed ? '' : '<button class="btn" id="close">Close payment &amp; start new</button>'}
+      </div>
+      <button class="link-del" id="del">Delete project</button>
+    </section>`;
+
+  document.getElementById('pname').oninput = e => { p.name = e.target.value; save(); renderList(); };
+  document.getElementById('cur').onchange = e => { S.currency = e.target.value; save(); render(); };
+  m.querySelectorAll('.tab').forEach(b => b.onclick = () => { p.cyc = b.dataset.id; shown = 0; save(); render(); });
+  document.getElementById('rate').oninput = e => { c.rate = parseFloat(e.target.value) || 0; save(); renderLogs(); };
+  document.getElementById('pre').oninput = e => { c.prepaid = parseFloat(e.target.value) || 0; save(); update(); };
+  document.getElementById('pdf').onclick = async e => {
+    const b = e.target; b.disabled = true; b.textContent = 'Creating PDF…';
+    try { await savePdf(p, c); } catch (err) { alert('Something went wrong creating or storing the PDF. If the download worked, you have your copy — try again to store it.'); b.disabled = false; b.textContent = 'Save PDF report'; }
+  };
+  document.getElementById('del').onclick = () => { if (confirm(`Delete "${p.name}" and all its payments?`)) { S.projects = S.projects.filter(x => x.id !== p.id); S.active = S.projects[0]?.id ?? null; save(); render(); } };
+  const add = document.getElementById('addLog');
+  if (add) {
+    add.onclick = () => {
+      const l = { id: uid(), name: document.getElementById('ln').value.trim(), min: +document.getElementById('lm').value || 0, sec: +document.getElementById('ls').value || 0, date: document.getElementById('ld').value || today() };
+      if (!secOf(l)) return document.getElementById('lm').focus();
+      c.logs.push(l); save(); renderLogs();
+      ['ln','lm','ls'].forEach(i => document.getElementById(i).value = ''); document.getElementById('ln').focus();
+    };
+    document.getElementById('close').onclick = async () => {
+      const k = calc(c);
+      if (!c.logs.length || !confirm(`Close this payment? A final PDF is saved first, and the balance of ${money(k.bal)} is carried to the next payment.`)) return;
+      try { await savePdf(p, c); } catch (err) { if (!confirm('The final PDF could not be stored. Close the payment anyway?')) return; }
+      c.closed = true; c.closedOn = today();
+      const n = newCycle(c.rate, k.bal); p.cycles.push(n); p.cyc = n.id; shown = 0; save(); render();
+    };
+  }
+  renderLogs();
+}
+
+function renderLogs() {
+  const p = P(), c = C(p), box = document.getElementById('logs');
+  box.innerHTML = c.logs.length ? c.logs.map(l => `
+    <div class="lrow"><span class="muted">${esc(l.date)}</span><span>${esc(l.name) || '—'}</span>
+    <span class="r">${l.min}:${String(l.sec).padStart(2, '0')}</span><span class="r">${money(costOf(c, l))}</span>
+    ${c.closed ? '<span></span>' : `<button class="x" data-id="${l.id}" aria-label="Remove">×</button>`}</div>`).join('')
+    : '<p class="muted" style="padding:1rem 0">Nothing logged yet.</p>';
+  box.querySelectorAll('.x').forEach(b => b.onclick = () => { c.logs = c.logs.filter(l => l.id !== b.dataset.id); save(); renderLogs(); });
+  update();
+}
+
+function update() {
+  const p = P(), c = C(p), k = calc(c), $ = id => document.getElementById(id);
+  const big = $('bal'); big.classList.toggle('neg', k.bal < 0); $('bar').classList.toggle('neg', k.bal < 0);
+  tween(big, k.bal);
+  $('bar').firstElementChild.style.width = (k.avail > 0 ? Math.min(100, k.used / k.avail * 100) : 0) + '%';
+  $('s-av').textContent = money(k.avail); $('s-used').textContent = money(k.used);
+  $('s-time').textContent = mmss(k.secs); $('s-left').textContent = (k.left < 0 ? '−' : '') + mmss(k.left);
+  $('status').textContent = !k.avail ? 'Enter the prepayment to begin.' : k.bal < 0 ? `Over the prepayment by ${money(-k.bal)}.` : k.bal === 0 ? 'Prepayment fully used.' : `${Math.round(k.used / k.avail * 100)}% of the prepayment is worked.`;
+}
+
+const reportHTML = (p, c) => {
+  const k = calc(c), n = p.cycles.indexOf(c) + 1;
+  return `
+    <div class="sub">Work log &amp; payment statement</div><h1>${esc(p.name)}</h1>
+    <div class="sub">Payment ${n} · Issued ${today()}</div>
+    <div class="meta"><div><span class="sub">Rate / 60 sec</span><b>${money(c.rate)}</b></div>
+      <div><span class="sub">Prepaid</span><b>${money(k.avail)}</b></div>
+      <div><span class="sub">Time worked</span><b>${mmss(k.secs)}</b></div>
+      <div><span class="sub">Worked value</span><b>${money(k.used)}</b></div></div>
+    <table><thead><tr><th>#</th><th>Date</th><th>Video</th><th class="r">Length</th><th class="r">Seconds</th><th class="r">Value</th></tr></thead><tbody>
+    ${c.logs.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.date)}</td><td>${esc(l.name) || '—'}</td><td class="r">${l.min}:${String(l.sec).padStart(2, '0')}</td><td class="r">${secOf(l)}</td><td class="r">${money(costOf(c, l))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="tot">
+      <div><span>Prepayment received</span><span>${money(+c.prepaid || 0)}</span></div>
+      ${c.carry ? `<div><span>Carried over</span><span>${money(c.carry)}</span></div>` : ''}
+      <div><span>Total worked (${mmss(k.secs)})</span><span>− ${money(k.used)}</span></div>
+      <div class="g"><span>${k.bal < 0 ? 'Amount due' : 'Remaining balance'}</span><span>${money(Math.abs(k.bal))}</span></div></div>
+    ${k.bal <= 0 ? '<div class="stamp">Prepayment fully used — payment complete.</div>' : ''}`;
+};
+async function savePdf(p, c) {
+  const el = document.createElement('div'); el.className = 'rep'; el.innerHTML = reportHTML(p, c); document.body.appendChild(el);
+  const n = p.cycles.indexOf(c) + 1;
+  const slug = (p.name.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'project').toLowerCase();
+  const file = `${slug}-payment-${n}-${today()}.pdf`;
+  try {
+    await document.fonts.ready;
+    const blob = await html2pdf().set({ margin: 10, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();   // your own copy
+    const r = await fetch(`/api/pdf?name=${encodeURIComponent(file)}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: blob });
+    if (!r.ok) throw new Error('upload failed');
+    (c.pdfs = c.pdfs || []).push({ path: (await r.json()).pathname, name: file, date: today() });
+    save(); render();
+  } finally { el.remove(); }
+}
+
+document.getElementById('addProject').onclick = () => {
+  const c = newCycle(), p = { id: uid(), name: `Project ${S.projects.length + 1}`, cycles: [c], cyc: c.id };
+  S.projects.push(p); S.active = p.id; shown = 0; save(); render();
+  const n = document.getElementById('pname'); n.focus(); n.select();
+};
+document.getElementById('bk').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = `per-second-backup-${today()}.json`; a.click(); };
+boot();
+</script>
+</body>
+</html>

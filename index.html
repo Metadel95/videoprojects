@@ -10,7 +10,7 @@
 <style>
 :root{
   --bg:#0c0b0a; --surface:#141211; --line:#2a2623; --text:#e8e4dc; --muted:#8d867c;
-  --accent:#F25F5C; --danger:#c0675a; --ok:#8fae8b;
+  --accent:#c9a45c; --danger:#c0675a; --ok:#8fae8b;
   --serif:'Cormorant Garamond',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
   --ease-out:cubic-bezier(.16,1,.3,1);
 }
@@ -76,7 +76,8 @@ h2{font:600 1.5rem var(--serif);margin:0 0 1rem}
   .lrow{grid-template-columns:80px 1fr 60px 90px 30px;gap:.4rem;font-size:.85rem}
 }
 /* ---------- report (rendered off-screen, then turned into the PDF) ---------- */
-.rep{position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif;padding:40px}
+.repwrap{position:fixed;left:-10000px;top:0}
+.rep{width:794px;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif;padding:40px}
 .rep h1{font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
 .rep .sub{display:block;color:#6b645a;letter-spacing:.12em;text-transform:uppercase;font:11px 'Inter',sans-serif}
 .rep .meta{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:24px 0;padding:16px 0;border-top:1px solid #b9a77a;border-bottom:1px solid #b9a77a}
@@ -112,7 +113,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const r2 = n => Math.round(n * 100) / 100;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 let S = { currency: 'ETB', active: null, projects: [] }, rev = 0, dirty = false, timer;
-const setStatus = (t, bad) => { const e = document.getElementById('sync'); if (e) { e.textContent = t; e.style.color = bad ? 'var(--danger)' : ''; } };
+const setStatus = (t, bad) => { const e = document.getElementById('sync'); if (e) { e.style.textTransform = 'none'; e.textContent = t; e.style.color = bad ? 'var(--danger)' : ''; } };
 const cache = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const fromCache = () => { try { const raw = localStorage.getItem(KEY); if (raw) S = { ...S, ...JSON.parse(raw) }; return !!raw; } catch (e) { return false; } };
 const save = () => { cache(); dirty = true; setStatus('Saving…'); clearTimeout(timer); timer = setTimeout(push, 600); };
@@ -131,11 +132,11 @@ async function boot() {
   try {
     const r = await fetch('/api/state');
     if (r.status === 401) return login();
-    if (!r.ok) throw 0;
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
     const j = await r.json(); rev = j.rev;
     if (j.data) S = { ...S, ...j.data }; else if (fromCache()) save();   // first run: move this browser's data to the server
     setStatus('Saved ✓');
-  } catch (e) { fromCache(); setStatus('Offline — showing this browser’s copy', true); }
+  } catch (e) { fromCache(); setStatus('Offline — ' + (e.message || e) + ' (showing this browser’s copy)', true); }
   if (!S.projects.find(p => p.id === S.active)) S.active = S.projects[0]?.id ?? null;
   render();
 }
@@ -241,7 +242,7 @@ function render() {
   document.getElementById('pre').oninput = e => { c.prepaid = parseFloat(e.target.value) || 0; save(); update(); };
   document.getElementById('pdf').onclick = async e => {
     const b = e.target; b.disabled = true; b.textContent = 'Creating PDF…';
-    try { await savePdf(p, c); } catch (err) { alert('Something went wrong creating or storing the PDF. If the download worked, you have your copy — try again to store it.'); b.disabled = false; b.textContent = 'Save PDF report'; }
+    try { await savePdf(p, c); } catch (err) { alert('PDF problem — ' + (err.message || err) + '\n\nIf the download worked, you have your copy.'); b.disabled = false; b.textContent = 'Save PDF report'; }
   };
   document.getElementById('del').onclick = () => { if (confirm(`Delete "${p.name}" and all its payments?`)) { S.projects = S.projects.filter(x => x.id !== p.id); S.active = S.projects[0]?.id ?? null; save(); render(); } };
   const add = document.getElementById('addLog');
@@ -304,19 +305,20 @@ const reportHTML = (p, c) => {
     ${k.bal <= 0 ? '<div class="stamp">Prepayment fully used — payment complete.</div>' : ''}`;
 };
 async function savePdf(p, c) {
-  const el = document.createElement('div'); el.className = 'rep'; el.innerHTML = reportHTML(p, c); document.body.appendChild(el);
+  const wrap = document.createElement('div'); wrap.className = 'repwrap';
+  const el = document.createElement('div'); el.className = 'rep'; el.innerHTML = reportHTML(p, c); wrap.appendChild(el); document.body.appendChild(wrap);
   const n = p.cycles.indexOf(c) + 1;
   const slug = (p.name.normalize('NFKD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '') || 'project').toLowerCase();
   const file = `${slug}-payment-${n}-${today()}.pdf`;
   try {
-    await document.fonts.ready;
-    const blob = await html2pdf().set({ margin: 10, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
+    await document.fonts.ready; await new Promise(r => setTimeout(r, 150));
+    const blob = await html2pdf().set({ margin: 10, image: { type: 'jpeg', quality: 0.92 }, html2canvas: { scale: 2, scrollX: 0, scrollY: 0, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' }, pagebreak: { mode: ['css', 'legacy'], avoid: 'tr' } }).from(el).outputPdf('blob');
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();   // your own copy
     const r = await fetch(`/api/pdf?name=${encodeURIComponent(file)}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: blob });
-    if (!r.ok) throw new Error('upload failed');
+    if (!r.ok) throw new Error('Server: ' + ((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status));
     (c.pdfs = c.pdfs || []).push({ path: (await r.json()).pathname, name: file, date: today() });
     save(); render();
-  } finally { el.remove(); }
+  } finally { wrap.remove(); }
 }
 
 document.getElementById('addProject').onclick = () => {

@@ -77,6 +77,8 @@ h2{font:600 1.5rem var(--serif);margin:0 0 1rem}
 }
 /* ---------- report (rendered off-screen, then turned into the PDF) ---------- */
 .repwrap{position:fixed;left:-10000px;top:0}
+/* html2pdf centers its render box with auto margins; a scrollbar makes that offset wrong and clips the right edge */
+.html2pdf__container{left:0!important;right:auto!important;margin:0!important}
 .rep{width:100%;background:#fff;color:#1a1714;font:16px/1.5 'Cormorant Garamond',Georgia,serif}
 .rep h1{word-break:break-all;font:600 38px/1.1 'Cormorant Garamond',Georgia,serif;margin:4px 0}
 .rep .sub{display:block;color:#6b645a;letter-spacing:.12em;text-transform:uppercase;font:11px 'Inter',sans-serif}
